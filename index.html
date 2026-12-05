@@ -32,10 +32,20 @@
         body { font-family: 'Inter', sans-serif; }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; }
+            html, body { background: white !important; padding: 0 !important; margin: 0 !important; height: auto !important; }
             #app-root { display: none !important; }
-            #direct-print-sheet { display: block !important; position: static !important; width: 100% !important; height: 100vh !important; margin: 0 !important; padding: 8mm !important; background: #ffffff !important; color: #000000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; page-break-after: avoid !important; page-break-inside: avoid !important; }
-            @page { size: A4 portrait; margin: 0mm; }
+            #direct-print-sheet {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page { size: A4 portrait; margin: 10mm; }
         }
         #direct-print-sheet { display: none; }
     </style>
@@ -50,7 +60,7 @@
             </div>
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                    NotaKilat Pro <span class="text-xs bg-blue-600/30 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full font-medium">v2.7</span>
+                    NotaKilat Pro
                 </h1>
                 <p class="text-xs text-slate-400">Pembuat Struk, Nota, Invoice & Kwitansi Digital</p>
             </div>
@@ -95,7 +105,7 @@
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Format Kertas</label>
                         <select id="paper-size" onchange="updatePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
-                            <option value="a4">Standar A4 (Pas 1 Lembar)</option>
+                            <option value="a4">Standar A4</option>
                             <option value="thermal">Thermal Struk (80mm)</option>
                         </select>
                     </div>
@@ -151,7 +161,7 @@
                     </div>
                 </div>
                 
-                <div id="invoice-due-group">
+                <div id="invoice-due-group" style="display: none;">
                     <label class="block text-xs text-slate-400 mb-1">Jatuh Tempo (Invoice)</label>
                     <input type="date" id="doc-due-date" onchange="updatePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
                 </div>
@@ -177,9 +187,7 @@
                     </button>
                 </div>
                 
-                <div id="items-container" class="space-y-3">
-                    <!-- Dynamic Rows Injected Here -->
-                </div>
+                <div id="items-container" class="space-y-3"></div>
 
                 <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-700/50">
                     <div>
@@ -237,7 +245,7 @@
             <!-- Toolbar Aksi Atas -->
             <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap justify-between items-center gap-3">
                 <div class="text-xs text-slate-400 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Pratinjau Dokumen Siap Cetak
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Pratinjau Dokumen
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <button onclick="openPrintModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition shadow-lg shadow-emerald-600/20 flex items-center gap-2">
@@ -259,8 +267,8 @@
             <div class="flex-1 overflow-auto p-6 flex items-start justify-center bg-slate-950/80">
                 <div id="preview-scroll-container" class="transition-all duration-300 flex justify-center">
                     
-                    <!-- THE LIVE PREVIEW PAPER SHEET (A4 Proportion with Margin) -->
-                    <div id="document-paper" class="bg-white text-slate-900 shadow-2xl relative transition-all duration-200 box-border p-8" style="width: 210mm; height: 297mm; max-height: 297mm; overflow: hidden;">
+                    <!-- THE LIVE PREVIEW PAPER SHEET -->
+                    <div id="document-paper" class="bg-white text-slate-900 shadow-2xl relative transition-all duration-200 box-border">
                         <!-- Injected live via updatePreview() -->
                     </div>
 
@@ -276,7 +284,7 @@
 
     <!-- INTERACTIVE PRINT PREVIEW MODAL -->
     <div id="print-preview-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
             <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-print text-emerald-400"></i> Pratinjau Cetak Dokumen
@@ -284,12 +292,12 @@
                 <button onclick="closePrintModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-6 overflow-y-auto flex-1 bg-slate-950/50 flex justify-center">
-                <div id="modal-paper-preview" class="bg-white text-slate-900 shadow-lg scale-75 origin-top transform transition-all p-6 rounded" style="width: 210mm; height: 297mm; overflow: hidden; font-size: 11px;">
+                <div id="modal-paper-preview" class="bg-white text-slate-900 shadow-lg origin-top transform scale-90">
                     <!-- Rendered preview for modal -->
                 </div>
             </div>
             <div class="bg-slate-950 px-6 py-4 border-t border-slate-800 flex flex-wrap justify-between items-center gap-3">
-                <span class="text-xs text-slate-400">Pastikan setelan printer Anda berukuran A4.</span>
+                <span class="text-xs text-slate-400">Pastikan ukuran kertas printer diatur ke A4.</span>
                 <div class="flex items-center gap-2">
                     <button onclick="openPrintNewTab()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg transition border border-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-external-link"></i> Buka Tab Cetak
@@ -550,22 +558,16 @@
             const themeColor = document.getElementById('theme-color').value;
 
             let primaryHex = '#1d4ed8';
-            let badgeBg = 'bg-blue-50 text-blue-700 border-blue-200';
+            let badgeStyle = 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
             if (themeColor === 'emerald') {
                 primaryHex = '#047857';
-                badgeBg = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                badgeStyle = 'background-color: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;';
             } else if (themeColor === 'dark') {
                 primaryHex = '#0f172a';
-                badgeBg = 'bg-slate-100 text-slate-800 border-slate-300';
+                badgeStyle = 'background-color: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;';
             }
 
             const totals = calculateTotals();
-
-            // Desain presisi berjarak/margin aman di dalam 1 lembar A4 penuh
-            let paperStyle = `width: 210mm; height: 297mm; max-height: 297mm; padding: 14mm; box-sizing: border-box; overflow: hidden;`;
-            if (paperSize === 'thermal') {
-                paperStyle = `width: 80mm; min-height: auto; padding: 6mm; box-sizing: border-box; font-size: 11px;`;
-            }
 
             let docTitleBadge = "NOTA PENJUALAN";
             if (currentDocType === 'invoice') docTitleBadge = "INVOICE TAGIHAN";
@@ -573,7 +575,7 @@
 
             if (paperSize === 'thermal') {
                 return `
-                    <div style="${paperStyle}" class="bg-white text-slate-900 font-sans">
+                    <div style="width: 80mm; padding: 6mm; box-sizing: border-box; font-size: 11px; line-height: 1.4;" class="bg-white text-slate-900 font-sans">
                         <div class="text-center pb-2 border-b border-dashed border-slate-300 space-y-0.5">
                             ${shopLogoDataUrl ? `<img src="${shopLogoDataUrl}" class="h-8 mx-auto object-contain mb-1">` : ''}
                             <h2 class="font-bold text-xs uppercase tracking-wide" style="color: ${primaryHex};">${shopName}</h2>
@@ -611,8 +613,8 @@
                             ${totals.taxAmount > 0 ? `<div class="flex justify-between"><span>PPN:</span><span>+${formatIDR(totals.taxAmount)}</span></div>` : ''}
                             <div class="flex justify-between font-bold text-[10px] pt-1 border-t border-slate-200"><span>Total:</span><span>${formatIDR(totals.grandTotal)}</span></div>
                         </div>
-                        <div class="pt-2 text-center text-[9px] space-y-1">
-                            ${docStatus !== 'TIDAK ADA' ? `<div class="inline-block px-2 py-0.5 border ${docStatus === 'LUNAS' ? 'border-emerald-600 text-emerald-700' : 'border-rose-600 text-rose-600'} font-bold rounded uppercase text-[9px]">${docStatus}</div>` : ''}
+                        <div class="pt-2 text-center text-[9px] space-y-1.5">
+                            ${docStatus !== 'TIDAK ADA' ? `<div style="display: inline-block; padding: 3px 8px; line-height: 1.2; border: 1px solid ${docStatus === 'LUNAS' ? '#059669' : '#e11d48'}; color: ${docStatus === 'LUNAS' ? '#047857' : '#be123c'}; font-weight: 700; border-radius: 4px; text-transform: uppercase;">${docStatus}</div>` : ''}
                             <p class="text-slate-500">${docNotes}</p>
                             <p class="pt-2 font-semibold">${signerName}</p>
                         </div>
@@ -620,111 +622,113 @@
                 `;
             }
 
-            // A4 Layout Terformat Rapi dengan Margin Pas
+            // A4 Natural Compact Layout (Tanpa ruang kosong besar di tengah & tanpa huruf terpotong)
+            const statusStampStyle = docStatus === 'LUNAS'
+                ? 'background-color: #ecfdf5; color: #047857; border: 1px solid #6ee7b7;'
+                : 'background-color: #fff1f2; color: #be123c; border: 1px solid #fda4af;';
+
             return `
-                <div style="${paperStyle}" class="bg-white text-slate-900 font-sans flex flex-col justify-between">
-                    <div>
-                        <!-- Header Bar -->
-                        <div class="flex justify-between items-start pb-5 border-b border-slate-200">
-                            <div class="flex items-center gap-3">
-                                ${shopLogoDataUrl ? `<img src="${shopLogoDataUrl}" class="h-12 w-12 object-contain rounded border border-slate-200 p-0.5">` : ''}
-                                <div>
-                                    <h1 class="text-lg font-bold uppercase tracking-wide" style="color: ${primaryHex};">${shopName}</h1>
-                                    <p class="text-[11px] text-slate-600 max-w-xs mt-0.5 whitespace-pre-line">${shopAddress}</p>
-                                    <p class="text-[11px] text-slate-600 mt-0.5"><i class="fa-solid fa-phone mr-1"></i> ${shopPhone}</p>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <span class="inline-block px-3 py-1 rounded text-[11px] font-bold uppercase tracking-wider border ${badgeBg} mb-1.5 shadow-sm">
-                                    ${docTitleBadge}
-                                </span>
-                                <table class="text-[11px] text-slate-600 ml-auto">
-                                    <tr><td class="pr-2 font-medium text-slate-500">No:</td><td class="font-bold text-slate-900">${docNumber}</td></tr>
-                                    <tr><td class="pr-2 font-medium text-slate-500">Tgl:</td><td>${docDate}</td></tr>
-                                    ${currentDocType === 'invoice' && dueDate ? `<tr><td class="pr-2 font-medium text-slate-500">Tempo:</td><td class="text-rose-600 font-medium">${dueDate}</td></tr>` : ''}
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Customer Info Box -->
-                        <div class="my-5 p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center text-[11px]">
+                <div style="width: 210mm; min-height: auto; padding: 14mm 16mm; box-sizing: border-box; line-height: 1.45;" class="bg-white text-slate-900 font-sans">
+                    <!-- Header Bar -->
+                    <div class="flex justify-between items-start pb-4 border-b border-slate-200">
+                        <div class="flex items-center gap-3.5">
+                            ${shopLogoDataUrl ? `<img src="${shopLogoDataUrl}" class="h-12 w-12 object-contain rounded border border-slate-200 p-0.5">` : ''}
                             <div>
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">${currentDocType === 'kwitansi' ? 'Sudah Terima Dari:' : 'Ditujukan Kepada:'}</span>
-                                <p class="font-bold text-xs text-slate-900">${custName}</p>
-                                ${custPhone ? `<p class="text-slate-600"><i class="fa-solid fa-phone text-[9px] mr-1"></i> ${custPhone}</p>` : ''}
-                                ${custAddress ? `<p class="text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-[9px] mr-1"></i> ${custAddress}</p>` : ''}
-                            </div>
-                            <div class="text-right">
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Status</span>
-                                ${docStatus !== 'TIDAK ADA' ? `
-                                    <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded border ${docStatus === 'LUNAS' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-rose-50 text-rose-700 border-rose-300'} uppercase">
-                                        ${docStatus}
-                                    </span>
-                                ` : ''}
+                                <h1 class="text-lg font-bold uppercase tracking-wide" style="color: ${primaryHex}; line-height: 1.25;">${shopName}</h1>
+                                <p class="text-[11px] text-slate-600 max-w-xs mt-1 whitespace-pre-line">${shopAddress}</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5"><i class="fa-solid fa-phone mr-1"></i> ${shopPhone}</p>
                             </div>
                         </div>
-
-                        <!-- Kwitansi Terbilang Box -->
-                        ${currentDocType === 'kwitansi' ? `
-                            <div class="my-4 p-3.5 rounded-lg border border-dashed border-slate-300 bg-amber-50/50 space-y-0.5">
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-amber-800 block">Uang Sejumlah (Terbilang):</span>
-                                <p class="text-xs font-bold italic text-slate-800"># ${terbilang(totals.grandTotal)} Rupiah #</p>
+                        <div class="text-right">
+                            <div style="${badgeStyle} display: inline-block; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.2; margin-bottom: 6px;">
+                                ${docTitleBadge}
                             </div>
-                        ` : ''}
-
-                        <!-- Item Table -->
-                        <div class="my-5">
-                            <table class="w-full text-[11px] text-slate-800 border-collapse">
-                                <thead>
-                                    <tr class="text-white" style="background-color: ${primaryHex};">
-                                        <th class="py-2 px-2.5 text-center rounded-l font-semibold w-8">No</th>
-                                        <th class="py-2 px-2.5 text-left font-semibold">Nama Barang / Jasa / Keterangan</th>
-                                        <th class="py-2 px-2.5 text-center font-semibold w-12">Qty</th>
-                                        <th class="py-2 px-2.5 text-right font-semibold w-28">Harga Satuan</th>
-                                        <th class="py-2 px-2.5 text-right rounded-r font-semibold w-32">Jumlah</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    ${itemRows.map((item, i) => `
-                                        <tr>
-                                            <td class="py-2.5 px-2.5 text-center text-slate-500 font-medium">${i + 1}</td>
-                                            <td class="py-2.5 px-2.5 font-medium text-slate-900">${item.name || '-'}</td>
-                                            <td class="py-2.5 px-2.5 text-center text-slate-700">${item.qty}</td>
-                                            <td class="py-2.5 px-2.5 text-right text-slate-700">${formatIDR(item.price)}</td>
-                                            <td class="py-2.5 px-2.5 text-right font-semibold text-slate-900">${formatIDR(item.qty * item.price)}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
+                            <table class="text-[11px] text-slate-600 ml-auto">
+                                <tr><td class="pr-2 font-medium text-slate-500">No:</td><td class="font-bold text-slate-900">${docNumber}</td></tr>
+                                <tr><td class="pr-2 font-medium text-slate-500">Tanggal:</td><td>${docDate}</td></tr>
+                                ${currentDocType === 'invoice' && dueDate ? `<tr><td class="pr-2 font-medium text-slate-500">Jatuh Tempo:</td><td class="text-rose-600 font-medium">${dueDate}</td></tr>` : ''}
                             </table>
                         </div>
+                    </div>
 
-                        <!-- Totals & Notes Section -->
-                        <div class="flex justify-between items-start pt-4 border-t border-slate-200">
-                            <div class="w-1/2 pr-4 space-y-1">
-                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">Catatan & Pembayaran:</span>
-                                <p class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded border border-slate-200/60 leading-relaxed whitespace-pre-line">${docNotes}</p>
-                            </div>
-                            <div class="w-5/12 space-y-1.5 text-[11px]">
-                                <div class="flex justify-between py-1 text-slate-600"><span>Subtotal:</span><span class="font-medium text-slate-900">${formatIDR(totals.subtotal)}</span></div>
-                                ${totals.discount > 0 ? `<div class="flex justify-between py-1 text-rose-600"><span>Diskon:</span><span>-${formatIDR(totals.discount)}</span></div>` : ''}
-                                ${totals.taxAmount > 0 ? `<div class="flex justify-between py-1 text-slate-600"><span>PPN (${document.getElementById('tax-percent').value}%):</span><span>+${formatIDR(totals.taxAmount)}</span></div>` : ''}
-                                <div class="flex justify-between py-2.5 px-3 rounded font-bold text-xs text-white" style="background-color: ${primaryHex};">
-                                    <span>Total Akhir:</span><span>${formatIDR(totals.grandTotal)}</span>
+                    <!-- Customer Info Box -->
+                    <div class="my-4 p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center text-[11px]">
+                        <div>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">${currentDocType === 'kwitansi' ? 'Sudah Terima Dari:' : 'Ditujukan Kepada:'}</span>
+                            <p class="font-bold text-xs text-slate-900">${custName}</p>
+                            ${custPhone ? `<p class="text-slate-600 mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1"></i> ${custPhone}</p>` : ''}
+                            ${custAddress ? `<p class="text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-[9px] mr-1"></i> ${custAddress}</p>` : ''}
+                        </div>
+                        ${docStatus !== 'TIDAK ADA' ? `
+                            <div class="text-right">
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Status Pembayaran</span>
+                                <div style="${statusStampStyle} display: inline-block; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 800; line-height: 1.2; text-transform: uppercase;">
+                                    ${docStatus}
                                 </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Kwitansi Terbilang Box -->
+                    ${currentDocType === 'kwitansi' ? `
+                        <div class="my-4 p-3.5 rounded-lg border border-dashed border-slate-300 bg-amber-50/60">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-amber-800 block mb-0.5">Uang Sejumlah (Terbilang):</span>
+                            <p class="text-xs font-bold italic text-slate-800"># ${terbilang(totals.grandTotal)} Rupiah #</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Item Table -->
+                    <div class="my-4">
+                        <table class="w-full text-[11px] text-slate-800 border-collapse">
+                            <thead>
+                                <tr class="text-white" style="background-color: ${primaryHex};">
+                                    <th class="py-2 px-2.5 text-center font-semibold w-10" style="border-top-left-radius: 6px; border-bottom-left-radius: 6px;">No</th>
+                                    <th class="py-2 px-2.5 text-left font-semibold">Nama Barang / Jasa / Keterangan</th>
+                                    <th class="py-2 px-2.5 text-center font-semibold w-14">Qty</th>
+                                    <th class="py-2 px-2.5 text-right font-semibold w-28">Harga Satuan</th>
+                                    <th class="py-2 px-2.5 text-right font-semibold w-32" style="border-top-right-radius: 6px; border-bottom-right-radius: 6px;">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200/80">
+                                ${itemRows.map((item, i) => `
+                                    <tr>
+                                        <td class="py-2.5 px-2.5 text-center text-slate-500 font-medium">${i + 1}</td>
+                                        <td class="py-2.5 px-2.5 font-medium text-slate-900">${item.name || '-'}</td>
+                                        <td class="py-2.5 px-2.5 text-center text-slate-700">${item.qty}</td>
+                                        <td class="py-2.5 px-2.5 text-right text-slate-700">${formatIDR(item.price)}</td>
+                                        <td class="py-2.5 px-2.5 text-right font-semibold text-slate-900">${formatIDR(item.qty * item.price)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals & Notes Section -->
+                    <div class="flex justify-between items-start pt-4 border-t border-slate-200 gap-6">
+                        <div class="w-1/2">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Catatan & Info Pembayaran:</span>
+                            <div class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/70 leading-relaxed whitespace-pre-line">${docNotes}</div>
+                        </div>
+                        <div class="w-5/12 space-y-1.5 text-[11px]">
+                            <div class="flex justify-between py-1 text-slate-600"><span>Subtotal:</span><span class="font-medium text-slate-900">${formatIDR(totals.subtotal)}</span></div>
+                            ${totals.discount > 0 ? `<div class="flex justify-between py-1 text-rose-600"><span>Diskon:</span><span>-${formatIDR(totals.discount)}</span></div>` : ''}
+                            ${totals.taxAmount > 0 ? `<div class="flex justify-between py-1 text-slate-600"><span>PPN (${document.getElementById('tax-percent').value}%):</span><span>+${formatIDR(totals.taxAmount)}</span></div>` : ''}
+                            <div class="flex justify-between items-center py-2.5 px-3 rounded-lg font-bold text-xs text-white" style="background-color: ${primaryHex}; line-height: 1.2;">
+                                <span>Total Akhir:</span><span>${formatIDR(totals.grandTotal)}</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Footer & Signature -->
-                    <div class="pt-6 border-t border-slate-100 flex justify-between items-end text-[11px] mt-4">
-                        <div class="text-[9px] text-slate-400">
+                    <!-- Footer & Signature (Rapat & Proporsional di bawah total) -->
+                    <div class="pt-6 mt-6 border-t border-slate-200/70 flex justify-between items-end text-[11px]">
+                        <div class="text-[9px] text-slate-400 space-y-0.5">
                             <p>Terima kasih atas kepercayaan Anda.</p>
                             <p>Dicetak pada: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
                         </div>
                         <div class="text-center w-44">
                             <p class="text-slate-600 mb-1">Hormat Kami,</p>
-                            <div class="h-12 flex items-center justify-center my-0.5">
-                                ${signatureDataUrl ? `<img src="${signatureDataUrl}" class="max-h-12 object-contain">` : `<div class="border-b border-dashed border-slate-300 w-full"></div>`}
+                            <div class="h-14 flex items-center justify-center my-0.5">
+                                ${signatureDataUrl ? `<img src="${signatureDataUrl}" class="max-h-14 object-contain">` : ''}
                             </div>
                             <p class="font-bold text-slate-900 border-t border-slate-300 pt-1">${signerName}</p>
                         </div>
@@ -767,8 +771,8 @@
                     <title>Cetak Dokumen</title>
                     <script src="https://cdn.tailwindcss.com"><\/script>
                     <style>
-                        body { background: white; margin: 0; padding: 0; display: flex; justify-content: center; overflow: hidden; }
-                        @page { size: A4 portrait; margin: 0mm; }
+                        body { background: white; margin: 0; padding: 0; display: flex; justify-content: center; }
+                        @page { size: A4 portrait; margin: 10mm; }
                     </style>
                 </head>
                 <body>
@@ -785,21 +789,41 @@
 
         function downloadPDF() {
             const { jsPDF } = window.jspdf;
+            const paperSize = document.getElementById('paper-size').value;
             const docNumber = document.getElementById('doc-number').value || 'Nota';
             const paperElement = document.getElementById('document-paper');
             
-            html2canvas(paperElement, { scale: 2, useCORS: true }).then(canvas => {
+            html2canvas(paperElement, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
                 const imgData = canvas.toDataURL('image/png');
-                const doc = new jsPDF('portrait', 'mm', 'a4');
-                doc.addImage(imgData, 'PNG', 0, 0, 210, 297);
-                doc.save(`NotaKilat_${docNumber.replace(/[/\\?%*:|"<>]/g, '-')}.pdf`);
+                if (paperSize === 'thermal') {
+                    const pdfHeight = (canvas.height * 80) / canvas.width;
+                    const doc = new jsPDF('portrait', 'mm', [80, pdfHeight]);
+                    doc.addImage(imgData, 'PNG', 0, 0, 80, pdfHeight);
+                    doc.save(`NotaKilat_${docNumber.replace(/[/\\?%*:|"<>]/g, '-')}.pdf`);
+                } else {
+                    const doc = new jsPDF('portrait', 'mm', 'a4');
+                    const pageWidth = 210;
+                    const pageHeight = 297;
+                    let imgWidth = pageWidth;
+                    let imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    
+                    // Pastikan muat dalam 1 lembar A4 secara proporsional
+                    if (imgHeight > pageHeight) {
+                        const ratio = pageHeight / imgHeight;
+                        imgHeight = pageHeight;
+                        imgWidth = pageWidth * ratio;
+                    }
+                    const xOffset = (pageWidth - imgWidth) / 2;
+                    doc.addImage(imgData, 'PNG', xOffset, 0, imgWidth, imgHeight);
+                    doc.save(`NotaKilat_${docNumber.replace(/[/\\?%*:|"<>]/g, '-')}.pdf`);
+                }
             });
         }
 
         function downloadPNG() {
             const paperElement = document.getElementById('document-paper');
             const docNumber = document.getElementById('doc-number').value || 'Nota';
-            html2canvas(paperElement, { scale: 2, useCORS: true }).then(canvas => {
+            html2canvas(paperElement, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `NotaKilat_${docNumber.replace(/[/\\?%*:|"<>]/g, '-')}.png`;
                 link.href = canvas.toDataURL('image/png');
